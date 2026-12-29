@@ -1,0 +1,7 @@
+rule_id,rule_name,action_type,description,target_precision,status
+R01_VELOCITY_MICRO_AUTH,BIN/Card-Testing Velocity,Decline,Blocks >=4 micro-auth attempts ($<=$5) on same device/BIN within 10 min,0.9,Active
+R02_ATO_NEW_DEVICE_HIGH_AMT,ATO & Geo-Velocity,Step-Up 3DS / Hold,Flags new device + geo mismatch + order >= $85,0.65,Active
+R03_REPEAT_REFUND_ABUSER,Friendly Fraud / Refund Abuse,Manual Review,Flags consumers with >=2 prior disputes or >35% refund ratio,0.58,Active
+R04_COLLUSION_RING_SIGNAL,Dasher-Merchant Collusion,Hold Payout,Flags repeated merchant-dasher pairs with >=$95 late-night round orders,0.72,Active
+R05_LEGACY_NEW_ACCT_AMT_CAP,Legacy High-Value Cap,Hard Decline,Legacy static rule blocking any account <30d old on orders >= $65 (high FP!),0.25,Review / Tune
+R06_GIFT_CARD_MIX_CHECK,Promo / Gift Card Risk,Manual Review,Flags gift-card mix orders with new payment instruments >= $55,0.42,Review / Tune

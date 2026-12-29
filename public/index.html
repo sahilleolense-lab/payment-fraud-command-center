@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Fraud Command Center | 3-Sided Marketplace S&amp;O Analytics</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: #243247;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ff3008;
+      --accent-soft: rgba(255, 48, 8, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 256px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ff3008, #b91c1c);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(255,48,8,0.3);
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 14px; font-weight: 700; line-height: 1.2; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 4px;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(255, 48, 8, 0.28);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .sidebar-footer strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    /* Main */
+    .main {
+      margin-left: 256px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-title h2 { font-size: 18px; font-weight: 700; }
+    .topbar-title span { font-size: 12px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--muted); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(16,185,129,0.3); }
+    .btn-red { background: var(--red-soft); color: var(--red); border-color: rgba(239,68,68,0.3); }
+    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+
+    .content { padding: 24px 28px 48px; max-width: 1380px; width: 100%; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Grid & Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 25px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 6px 0 6px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .card-header h3 { font-size: 14px; font-weight: 700; }
+    .card-header span { font-size: 11.5px; color: var(--muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(148,163,184,0.05); }
+
+    /* Horizontal bars */
+    .bar-row { margin-bottom: 12px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    /* Tabs */
+    .pill-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* SQL Box */
+    pre.sql-box, textarea.sql-input {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      background: #060911;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+    textarea.sql-input { min-height: 160px; resize: vertical; }
+    html[data-theme="light"] pre.sql-box,
+    html[data-theme="light"] textarea.sql-input {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* Callout */
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 16px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .callout strong { color: var(--text); }
+
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+    .legend { display: flex; gap: 16px; font-size: 11.5px; color: var(--muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+    .svg-wrap { width: 100%; overflow: hidden; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface);
+      border: 1px solid var(--green);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      display: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 980px) {
+      .sidebar { width: 70px; padding: 14px 8px; }
+      .brand div:last-child, .nav-item span, .sidebar-footer { display: none; }
+      .main { margin-left: 70px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">F</div>
+      <div>
+        <h1>Fraud Command</h1>
+        <p>3-Sided Marketplace S&amp;O</p>
+      </div>
+    </div>
+    <button class="nav-item active" onclick="switchView('overview', this)">📊 <span>Executive Scorecard</span></button>
+    <button class="nav-item" onclick="switchView('vectors', this)">🕵️ <span>Fraud Vector Hunter</span></button>
+    <button class="nav-item" onclick="switchView('rules', this)">⚖️ <span>Rule Tradeoffs</span></button>
+    <button class="nav-item" onclick="switchView('ops', this)">🛡️ <span>Ops Queue &amp; SLA</span></button>
+    <button class="nav-item" onclick="switchView('sqllab', this)">💻 <span>Interactive SQL Lab</span></button>
+    <div class="sidebar-footer">
+      <strong>Built by Sahil Kargutkar</strong>
+      Synthetic 90-day marketplace data: Consumers, Dashers &amp; Merchants.<br/>
+      Zero-dep Python + SQLite + Live Excel Scorecard.
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="pageTitle">Executive Scorecard</h2>
+        <span id="pageSubtitle">90-day payment fraud, authorization &amp; chargeback performance</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" onclick="toggleTheme()">🌗 Theme</button>
+        <a class="btn btn-primary" href="/api/download/excel">⬇ Excel Scorecard (.xlsx)</a>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- 1. OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="callout">
+          <strong>🚨 Active S&amp;O Alert — Chargeback Rate Above Visa/MC Monitoring Band (0.90%):</strong>
+          Primary drivers are (1) <strong>Chicago dasher–merchant collusion ring</strong> (50–75% pair CB rates),
+          (2) <strong>18 prepaid-virtual BIN card-testing waves</strong> slipping 6 micro-auths before velocity triggers, and
+          (3) <strong>legacy rule R05 over-blocking legitimate new-account orders</strong>. See <code>docs/POLICY_MEMO.md</code> for the 30-60-90 action plan.
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Weekly Fraud Loss (bps) vs. Approval Rate (%)</h3>
+                <span>14-week trend computed live via 01_executive_kpi_scorecard.sql</span>
+              </div>
+              <div class="legend">
+                <span><i style="background:#ff3008"></i>Fraud (bps)</span>
+                <span><i style="background:#10b981"></i>Approval %</span>
+              </div>
+            </div>
+            <div class="svg-wrap" id="weeklyChart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Loss by Fraud Vector</h3>
+                <span>Realized approved loss vs. prevented dollars</span>
+              </div>
+            </div>
+            <div id="vectorBars"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Payment Method Authorization &amp; Risk Matrix</h3>
+              <span>Supports checkout mix experiments &amp; tokenized wallet steering (07_payment_method_and_cohort_risk.sql)</span>
+            </div>
+          </div>
+          <div class="table-wrap" id="pmTable"></div>
+        </div>
+      </section>
+
+      <!-- 2. FRAUD VECTOR HUNTER -->
+      <section id="view-vectors" class="view">
+        <div class="pill-tabs" id="vectorTabs">
+          <button class="pill active" onclick="loadVector('02_card_testing_bin_attacks.sql', this)">💳 BIN / Card-Testing</button>
+          <button class="pill" onclick="loadVector('03_ato_and_device_velocity.sql', this)">🔐 ATO &amp; Geo-Velocity</button>
+          <button class="pill" onclick="loadVector('04_friendly_fraud_refund_abuse.sql', this)">🧾 Friendly Fraud / Refund Abuse</button>
+          <button class="pill" onclick="loadVector('05_dasher_merchant_collusion.sql', this)">🤝 Dasher–Merchant Collusion</button>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header">
+            <div>
+              <h3 id="vectorHeading">Loading...</h3>
+              <span id="vectorMeta"></span>
+            </div>
+            <button class="btn btn-sm" onclick="toggleSqlPreview()">👁 Toggle SQL Query</button>
+          </div>
+          <pre class="sql-box" id="vectorSqlBox" style="display:none; margin-bottom:14px;"></pre>
+          <div class="table-wrap" id="vectorTable"></div>
+        </div>
+      </section>
+
+      <!-- 3. RULE TRADEOFFS -->
+      <section id="view-rules" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Fraud Flagged ($) vs. False-Positive Good GMV ($)</h3>
+                <span>Higher precision protects GMV without hurting conversion</span>
+              </div>
+              <div class="legend">
+                <span><i style="background:#10b981"></i>Fraud Flagged</span>
+                <span><i style="background:#f59e0b"></i>FP Good GMV</span>
+              </div>
+            </div>
+            <div id="ruleChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Key S&amp;O Takeaway</h3>
+                <span>Net Value = Fraud Caught − (FP GMV × 22% Margin)</span>
+              </div>
+            </div>
+            <div style="font-size:13px; line-height:1.65; color:var(--muted);">
+              <p style="margin-bottom:10px;">
+                <strong style="color:var(--green);">Top Performers:</strong> <code>R01</code> (98.2% precision), <code>R04</code> (84.5%), and <code>R02</code> (81.9%) drive positive net economic value and protect marketplace liquidity.
+              </p>
+              <p style="margin-bottom:10px;">
+                <strong style="color:var(--red);">Over-Blocking Alert:</strong> Legacy static rule <code>R05</code> blocks new accounts (&lt;30d) on orders ≥ $65 with massive false-positive GMV loss. Replacing it with dynamic risk scoring + selective 3DS lifts approval rate without raising chargebacks.
+              </p>
+              <p>
+                <strong style="color:var(--amber);">Tune Queue:</strong> <code>R06</code> (gift-card mix) shows weak precision — narrow to unverified devices + velocity spikes rather than blanket review.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Rule-by-Rule Profitability &amp; Action Matrix</h3>
+              <span>Computed live via 06_rule_performance_tradeoffs.sql</span>
+            </div>
+          </div>
+          <div class="table-wrap" id="rulesTable"></div>
+        </div>
+      </section>
+
+      <!-- 4. OPS QUEUE & SLA -->
+      <section id="view-ops" class="view">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <div>
+              <h3>Analyst SLA Compliance &amp; Decision Hit Rate</h3>
+              <span>90% SLA target (15m Critical · 45m High · 120m Medium)</span>
+            </div>
+          </div>
+          <div class="table-wrap" id="analystTable"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Escalated Manual Review Queue (Live Triage)</h3>
+              <span>Actions persist directly to SQLite — click a disposition button to resolve a case</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <select id="filterDisp" onchange="loadCases()">
+                <option value="all">All Dispositions</option>
+                <option value="Pending">Pending Only</option>
+                <option value="Escalated to Risk Lead">Escalated</option>
+                <option value="Confirmed Fraud">Confirmed Fraud</option>
+                <option value="False Positive - Cleared">False Positive</option>
+              </select>
+              <select id="filterPrio" onchange="loadCases()">
+                <option value="all">All Priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap" id="casesTable"></div>
+        </div>
+      </section>
+
+      <!-- 5. SQL LAB -->
+      <section id="view-sqllab" class="view">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <div>
+              <h3>Interactive Read-Only SQL Lab</h3>
+              <span>Run any of the 8 portfolio SQL scripts or write your own SELECT/WITH query against 34,874 marketplace rows</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="sqlPresetSelect" onchange="pickPresetSql()"></select>
+              <button class="btn btn-primary" onclick="runCustomSql()">▶ Run Query</button>
+            </div>
+          </div>
+          <textarea class="sql-input" id="sqlEditor" spellcheck="false"></textarea>
+          <div id="sqlLabMeta" style="margin-top:8px; font-size:12px; color:var(--muted);"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Query Results</h3><span id="sqlLabCount"></span></div>
+          <div class="table-wrap" id="sqlLabResults"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const fmtUSD = v => "$" + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtUSD0 = v => "$" + Number(v || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    const fmtNum = v => Number(v || 0).toLocaleString("en-US");
+    let sqlPresets = [];
+
+    const VIEW_TITLES = {
+      overview: ["Executive Scorecard", "90-day payment fraud, authorization & chargeback performance"],
+      vectors: ["Fraud Vector Hunter", "Live SQL detection across consumers, dashers & merchants"],
+      rules: ["Rule Performance & Tradeoffs", "Balancing fraud loss prevention against false-positive GMV friction"],
+      ops: ["Ops Queue & SLA", "Escalated manual review queue, analyst SLA adherence & live triage"],
+      sqllab: ["Interactive SQL Lab", "Read-only query runner against marketplace_fraud.db (34,874 rows)"],
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2600);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    function switchView(name, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      btn.classList.add("active");
+      document.getElementById("pageTitle").textContent = VIEW_TITLES[name][0];
+      document.getElementById("pageSubtitle").textContent = VIEW_TITLES[name][1];
+      if (name === "vectors" && !document.getElementById("vectorTable").innerHTML) loadVector("02_card_testing_bin_attacks.sql", document.querySelector("#vectorTabs .pill"));
+      if (name === "ops") loadCases();
+      if (name === "sqllab" && sqlPresets.length === 0) initSqlLab();
+    }
+
+    function badgeFor(val) {
+      const s = String(val);
+      if (/BREACH|RETIRE|Critical|Confirmed Fraud|account_takeover|dasher_merchant_collusion/i.test(s)) return `<span class="badge badge-red">${s}</span>`;
+      if (/WARNING|TUNE|High|Escalated|friendly_fraud|bin_card/i.test(s)) return `<span class="badge badge-amber">${s}</span>`;
+      if (/HEALTHY|KEEP|Cleared|approved|Medium/i.test(s)) return `<span class="badge badge-green">${s}</span>`;
+      if (/Pending/i.test(s)) return `<span class="badge badge-blue">${s}</span>`;
+      return s;
+    }
+
+    function renderTable(elId, cols, rows, formatter) {
+      if (!rows || !rows.length) {
+        document.getElementById(elId).innerHTML = `<div style="padding:20px;color:var(--muted);font-size:13px;">No matching records.</div>`;
+        return;
+      }
+      const head = "<tr>" + cols.map(c => `<th>${c.replace(/_/g, " ")}</th>`).join("") + "</tr>";
+      const body = rows.map(r => "<tr>" + cols.map(c => {
+        const val = r[c];
+        return `<td>${formatter ? formatter(c, val, r) : (val === null || val === undefined ? "—" : val)}</td>`;
+      }).join("") + "</tr>").join("");
+      document.getElementById(elId).innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+
+    function renderWeeklyChart(weekly) {
+      const W = 680, H = 240, padL = 44, padR = 44, padT = 18, padB = 34;
+      const maxBps = Math.max(...weekly.map(w => w.fraud_loss_bps), 100) * 1.15;
+      const minApp = Math.min(...weekly.map(w => w.approval_rate_pct), 84) - 2;
+      const maxApp = 100;
+      const stepX = (W - padL - padR) / Math.max(weekly.length - 1, 1);
+
+      const xAt = i => padL + i * stepX;
+      const yBps = v => padT + (H - padT - padB) * (1 - v / maxBps);
+      const yApp = v => padT + (H - padT - padB) * (1 - (v - minApp) / (maxApp - minApp));
+
+      let grid = "";
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + ((H - padT - padB) * g) / 4;
+        const bpsLbl = Math.round(maxBps * (1 - g / 4));
+        const appLbl = (maxApp - ((maxApp - minApp) * g) / 4).toFixed(0) + "%";
+        grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,4"/>`;
+        grid += `<text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--muted)">${bpsLbl}</text>`;
+        grid += `<text x="${W-padR+6}" y="${y+4}" text-anchor="start" font-size="10" fill="var(--muted)">${appLbl}</text>`;
+      }
+
+      const bpsPts = weekly.map((w, i) => `${xAt(i)},${yBps(w.fraud_loss_bps)}`).join(" ");
+      const appPts = weekly.map((w, i) => `${xAt(i)},${yApp(w.approval_rate_pct)}`).join(" ");
+      const labels = weekly.map((w, i) => (i % 2 === 0 || i === weekly.length - 1) ? `<text x="${xAt(i)}" y="${H-10}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${w.week_start.slice(5)}</text>` : "").join("");
+      const dots = weekly.map((w, i) =>
+        `<circle cx="${xAt(i)}" cy="${yBps(w.fraud_loss_bps)}" r="3.5" fill="#ff3008"><title>${w.week_start}: ${w.fraud_loss_bps} bps | CB ${w.chargeback_rate_pct}%</title></circle>` +
+        `<circle cx="${xAt(i)}" cy="${yApp(w.approval_rate_pct)}" r="3.5" fill="#10b981"><title>${w.week_start}: ${w.approval_rate_pct}% approved</title></circle>`
+      ).join("");
+
+      document.getElementById("weeklyChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;">
+          ${grid}
+          <polyline fill="none" stroke="#ff3008" stroke-width="2.5" points="${bpsPts}" />
+          <polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${appPts}" />
+          ${dots}
+          ${labels}
+        </svg>`;
+    }
+
+    async function loadOverview() {
+      const data = await (await fetch("/api/overview")).json();
+      const h = data.headline;
+      const s = data.sla;
+      const cbBadge = h.chargeback_rate_pct >= 0.9 ? `<span class="badge badge-red">BREACH (&ge;0.90%)</span>` : (h.chargeback_rate_pct >= 0.65 ? `<span class="badge badge-amber">WARNING</span>` : `<span class="badge badge-green">HEALTHY</span>`);
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="card"><div class="kpi-label">Approved GMV (90d)</div><div class="kpi-val">${fmtUSD0(h.approved_gmv)}</div><div class="kpi-sub">${fmtNum(h.approved_txns)} of ${fmtNum(h.total_attempts)} txns</div></div>
+        <div class="card"><div class="kpi-label">Payment Approval Rate</div><div class="kpi-val" style="color:${h.approval_rate_pct>=92?'var(--green)':'var(--amber)'}">${h.approval_rate_pct}%</div><div class="kpi-sub">Target &ge; 92.0% <span class="badge badge-amber">Tune R05</span></div></div>
+        <div class="card"><div class="kpi-label">Fraud Loss (bps)</div><div class="kpi-val" style="color:var(--red)">${h.fraud_loss_bps}</div><div class="kpi-sub">${fmtUSD0(h.fraud_loss_usd)} realized loss</div></div>
+        <div class="card"><div class="kpi-label">Chargeback Rate</div><div class="kpi-val" style="color:var(--red)">${h.chargeback_rate_pct}%</div><div class="kpi-sub">${cbBadge} ${fmtNum(h.chargeback_count)} CBs</div></div>
+        <div class="card"><div class="kpi-label">FP Blocked Good GMV</div><div class="kpi-val" style="color:var(--amber)">${fmtUSD0(h.fp_blocked_gmv)}</div><div class="kpi-sub">${fmtNum(h.fp_blocked_txns)} legit orders blocked</div></div>
+        <div class="card"><div class="kpi-label">Review SLA Compliance</div><div class="kpi-val" style="color:${s.sla_compliance_pct>=90?'var(--green)':'var(--amber)'}">${s.sla_compliance_pct}%</div><div class="kpi-sub">${s.pending_cases} pending · ${s.avg_handle_time_mins}m AHT</div></div>
+      `;
+
+      renderWeeklyChart(data.weekly);
+
+      const maxLoss = Math.max(...data.vectors.map(v => v.realized_loss_usd), 1);
+      const vLabels = {
+        friendly_fraud_abuse: "Friendly Fraud / Refund Abuse",
+        dasher_merchant_collusion: "Dasher–Merchant Collusion",
+        organic_fraud: "Organic Card Fraud",
+        account_takeover: "Account Takeover (ATO)",
+        bin_card_testing: "BIN / Card-Testing Waves",
+      };
+      document.getElementById("vectorBars").innerHTML = data.vectors.map(v => {
+        const pct = Math.max(4, Math.round((v.realized_loss_usd / maxLoss) * 100));
+        return `<div class="bar-row">
+          <div class="bar-top"><span><strong>${vLabels[v.fraud_vector] || v.fraud_vector}</strong></span><span style="font-variant-numeric:tabular-nums;">${fmtUSD0(v.realized_loss_usd)} <span style="color:var(--muted)">(${v.chargebacks} CBs)</span></span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#ff3008,#f59e0b)"></div></div>
+        </div>`;
+      }).join("");
+
+      renderTable("pmTable",
+        ["payment_method","attempts","share_of_attempts_pct","approved_gmv","approval_rate_pct","fraud_loss_usd","fraud_loss_bps","chargeback_rate_pct"],
+        data.payment_methods,
+        (c, v) => {
+          if (c === "approved_gmv" || c === "fraud_loss_usd") return fmtUSD(v);
+          if (c === "approval_rate_pct" || c === "share_of_attempts_pct" || c === "chargeback_rate_pct") return v + "%";
+          if (c === "attempts") return fmtNum(v);
+          return v;
+        }
+      );
+
+      // Rules view
+      const maxRule = Math.max(...data.rules.map(r => Math.max(r.fraud_flagged_usd || 0, r.fp_good_gmv_usd || 0)), 1);
+      document.getElementById("ruleChart").innerHTML = data.rules.map(r => {
+        const fp = Math.max(2, Math.round(((r.fraud_flagged_usd || 0) / maxRule) * 100));
+        const gmv = Math.max(2, Math.round(((r.fp_good_gmv_usd || 0) / maxRule) * 100));
+        return `<div class="bar-row">
+          <div class="bar-top"><span><strong>${r.rule_id}</strong></span><span>${badgeFor(r.recommended_action)}</span></div>
+          <div class="bar-track" style="margin-bottom:3px;"><div class="bar-fill" style="width:${fp}%;background:#10b981"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${gmv}%;background:#f59e0b"></div></div>
+        </div>`;
+      }).join("");
+
+      renderTable("rulesTable",
+        ["rule_id","rule_name","action_type","total_hits","precision_pct","false_positive_rate_pct","fraud_flagged_usd","fp_good_gmv_usd","net_economic_value_usd","recommended_action"],
+        data.rules,
+        (c, v) => {
+          if (c.endsWith("_usd")) return `<span style="color:${c==='net_economic_value_usd' && v<0?'var(--red)':'inherit'};font-weight:${c==='net_economic_value_usd'?'700':'400'}">${fmtUSD(v)}</span>`;
+          if (c.endsWith("_pct")) return v + "%";
+          if (c === "recommended_action") return badgeFor(v);
+          return v;
+        }
+      );
+
+      renderTable("analystTable",
+        ["assigned_analyst","total_cases","pending_cases","confirmed_fraud","cleared_fp","avg_handle_time_mins","sla_breaches","sla_compliance_pct","decision_hit_rate_pct"],
+        data.analysts,
+        (c, v) => c.endsWith("_pct") ? v + "%" : (c === "avg_handle_time_mins" ? v + "m" : v)
+      );
+    }
+
+    async function loadVector(file, btn) {
+      document.querySelectorAll("#vectorTabs .pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const res = await (await fetch("/api/sql/run?file=" + encodeURIComponent(file))).json();
+      document.getElementById("vectorHeading").textContent = file;
+      document.getElementById("vectorMeta").textContent = `${res.row_count} rows returned in ${res.elapsed_ms} ms`;
+      document.getElementById("vectorSqlBox").textContent = res.sql;
+      renderTable("vectorTable", res.columns, res.rows, (c, v) => {
+        if (c.endsWith("_usd")) return fmtUSD(v);
+        if (c.endsWith("_pct")) return v + "%";
+        if (c === "fraud_vector" || c === "auth_status" || c === "trust_tier") return badgeFor(v);
+        return v;
+      });
+    }
+
+    function toggleSqlPreview() {
+      const box = document.getElementById("vectorSqlBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    async function loadCases() {
+      const d = document.getElementById("filterDisp").value;
+      const p = document.getElementById("filterPrio").value;
+      const res = await (await fetch(`/api/cases?disposition=${encodeURIComponent(d)}&priority=${encodeURIComponent(p)}`)).json();
+      const cols = ["case_id","priority","amount","risk_score","fraud_vector","assigned_analyst","handle_time_mins","sla_breached","disposition","actions"];
+      const head = "<tr>" + cols.map(c => `<th>${c.replace(/_/g, " ")}</th>`).join("") + "</tr>";
+      const body = res.rows.map(r => `<tr>
+        <td><code>${r.case_id}</code></td>
+        <td>${badgeFor(r.priority)}</td>
+        <td>${fmtUSD(r.amount)}</td>
+        <td><strong>${r.risk_score}</strong></td>
+        <td>${badgeFor(r.fraud_vector)}</td>
+        <td>${r.assigned_analyst}</td>
+        <td>${r.handle_time_mins}m / ${r.sla_target_mins}m</td>
+        <td>${r.sla_breached ? '<span class="badge badge-red">BREACH</span>' : '<span class="badge badge-green">MET</span>'}</td>
+        <td>${badgeFor(r.disposition)}</td>
+        <td style="display:flex;gap:4px;">
+          <button class="btn btn-sm btn-red" onclick="updateCase('${r.case_id}','Confirmed Fraud')">Fraud</button>
+          <button class="btn btn-sm btn-green" onclick="updateCase('${r.case_id}','False Positive - Cleared')">Clear</button>
+          <button class="btn btn-sm btn-amber" onclick="updateCase('${r.case_id}','Escalated to Risk Lead')">Escalate</button>
+        </td>
+      </tr>`).join("");
+      document.getElementById("casesTable").innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+
+    async function updateCase(caseId, disposition) {
+      const res = await (await fetch("/api/cases/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ case_id: caseId, disposition }),
+      })).json();
+      if (res.ok) {
+        showToast(`${caseId} updated -> ${disposition}`);
+        loadCases();
+        loadOverview();
+      }
+    }
+
+    async function initSqlLab() {
+      const res = await (await fetch("/api/sql/list")).json();
+      sqlPresets = res.files;
+      const sel = document.getElementById("sqlPresetSelect");
+      sel.innerHTML = sqlPresets.map((f, i) => `<option value="${i}">${f.file}</option>`).join("");
+      pickPresetSql();
+    }
+
+    function pickPresetSql() {
+      const idx = document.getElementById("sqlPresetSelect").value;
+      const item = sqlPresets[idx];
+      if (!item) return;
+      document.getElementById("sqlEditor").value = item.sql;
+      document.getElementById("sqlLabMeta").textContent = item.purpose;
+      runCustomSql();
+    }
+
+    async function runCustomSql() {
+      const sql = document.getElementById("sqlEditor").value;
+      const resp = await fetch("/api/sql/custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sql }),
+      });
+      const res = await resp.json();
+      if (!resp.ok) {
+        document.getElementById("sqlLabCount").textContent = "Error";
+        document.getElementById("sqlLabResults").innerHTML = `<div style="padding:16px;color:var(--red);font-family:var(--mono);font-size:12px;">${res.error}</div>`;
+        return;
+      }
+      document.getElementById("sqlLabCount").textContent = `${res.row_count} rows · ${res.elapsed_ms} ms`;
+      renderTable("sqlLabResults", res.columns, res.rows);
+    }
+
+    loadOverview();
+  </script>
+</body>
+</html>

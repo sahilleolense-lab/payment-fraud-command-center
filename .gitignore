@@ -1,0 +1,16 @@
+# Generated SQLite DB (auto-rebuilt by server.py or data/generate_data.py)
+data/marketplace_fraud.db
+data/*.db-journal
+data/*.db-wal
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+.env
